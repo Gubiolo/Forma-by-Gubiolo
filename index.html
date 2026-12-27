@@ -226,6 +226,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 .tgrow i::after{content:'';position:absolute;top:2px;left:2px;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
 .tgrow.on i{background:#34C759}.tgrow.on i::after{transform:translateX(15px)}
 #rchip{position:fixed;z-index:12;width:32px;height:32px;border-radius:11px;padding:0;display:none;place-items:center;cursor:pointer;color:var(--ink);touch-action:manipulation}
+#kchip{position:fixed;z-index:12;height:32px;border-radius:11px;padding:0 10px;display:none;align-items:center;gap:6px;cursor:pointer;color:var(--ink);font:600 12px -apple-system,system-ui;touch-action:manipulation}#kchip svg{width:17px;height:17px}
 #rchip svg{width:17px;height:17px}#rchip.on{background:var(--accent);color:#fff;border-color:transparent}
 @media (max-width:700px){#tools .b{width:40px;height:40px}.qi{min-width:62px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -266,7 +267,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 <div id="cp" class="menu glass hidden"></div>
 <div id="fp" class="menu glass hidden"></div>
 <div id="hud" class="glass"></div>
-<button id="rchip" class="glass" title="Proporzioni bloccate (V)"></button>
+<button id="rchip" class="glass" title="Proporzioni bloccate (V)"></button><button id="kchip" class="glass" title="Mostra la tastiera"></button>
 <div id="toast" class="glass"></div>
 <div id="diag" class="glass" style="display:none;position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--st) + 66px);z-index:55;padding:8px 14px;border-radius:14px;font:500 12.5px/1.45 ui-monospace,Menlo,monospace;pointer-events:none;white-space:pre"></div>
 <div id="sheet" class="hidden"><div class="card glass" id="sheetCard"></div></div>
@@ -326,7 +327,7 @@ edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
 help:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 014.8.9c0 1.7-2.4 2.2-2.4 3.6"/><circle cx="12" cy="17" r=".9" fill="currentColor"/>',
 fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
 zin:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4M8.5 11h5M11 8.5v5"/>',
-tela:'<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="15" cy="9" r="2.2" fill="currentColor" stroke="none"/>',flipH:'<path d="M12 3v18" stroke-dasharray="2 2.6"/><path d="M9 6.5L3.5 17H9z"/><path d="M15 6.5l5.5 10.5H15z" fill="currentColor"/>',flipV:'<path d="M3 12h18" stroke-dasharray="2 2.6"/><path d="M6.5 9L17 3.5V9z"/><path d="M6.5 15L17 20.5V15z" fill="currentColor"/>',fontUp:'<path d="M4 19L9 5l5 14M6 14h6"/><path d="M18 20v-8M15 15l3-3 3 3"/>',link:'<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',
+tela:'<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="15" cy="9" r="2.2" fill="currentColor" stroke="none"/>',flipH:'<path d="M12 3v18" stroke-dasharray="2 2.6"/><path d="M9 6.5L3.5 17H9z"/><path d="M15 6.5l5.5 10.5H15z" fill="currentColor"/>',flipV:'<path d="M3 12h18" stroke-dasharray="2 2.6"/><path d="M6.5 9L17 3.5V9z"/><path d="M6.5 15L17 20.5V15z" fill="currentColor"/>',fontUp:'<path d="M4 19L9 5l5 14M6 14h6"/><path d="M18 20v-8M15 15l3-3 3 3"/>',kb:'<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M9.3 10h.01M12.6 10h.01M15.9 10h.01M6.5 14h11"/>',link:'<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',
 multi:'<rect x="3.5" y="7.5" width="13" height="13" rx="2.5"/><path d="M8 3.5h9.5a3 3 0 013 3V16"/><path d="M6.8 14.2l2.4 2.4 4.3-4.6"/>',
 text:'<path d="M5 7V4.5h14V7M12 4.5v15M9 19.5h6"/>',
 image:'<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-8.5 8.5"/>',
@@ -759,10 +760,11 @@ function drawOverlay(){
     const txt=one&&one.type==='line'?`${fmt(one.w)} · ${fmt(((one.rot%360)+360)%360)}°`:one&&!one.children?`${fmt(one.w)} × ${fmt(one.h)}`:`${fmt(b.w)} × ${fmt(b.h)}`;
     const bp=toS(b.x+b.w/2,b.y+b.h),w=tw(txt)+14;
     s+=`<rect x="${bp.x-w/2}" y="${bp.y+10}" width="${w}" height="19" rx="6" fill="var(--accent)"/><text x="${bp.x}" y="${bp.y+23.5}" text-anchor="middle" style="font:600 11px -apple-system,system-ui;fill:#fff">${txt}</text>`;
-    rc.show=!act&&!editId&&!cropId&&tool==='move'&&!(one&&one.type==='line');rc.x=bp.x+w/2+8;rc.y=bp.y+3.5;
+    rc.show=!act&&!editId&&!cropId&&tool==='move'&&!(one&&one.type==='line');rc.x=bp.x+w/2+8;rc.y=bp.y+3.5;rc.kx=bp.x+w/2+8;rc.ks=!!editId&&!act&&navigator.maxTouchPoints>0;
   }
   {const c=$('#rchip');if(rc.show){c.style.display='grid';c.style.left=Math.max(8,Math.min(innerWidth-40,rc.x))+'px';c.style.top=Math.max(8,Math.min(innerHeight-40,rc.y))+'px';
-    if(c._r!==ratio){c._r=ratio;c.innerHTML=ic('link');c.classList.toggle('on',ratio);}}else c.style.display='none';}
+    if(c._r!==ratio){c._r=ratio;c.innerHTML=ic('link');c.classList.toggle('on',ratio);}}else c.style.display='none';
+    const k=$('#kchip');if(rc.ks&&editId){k.style.display='flex';k.style.left=Math.max(8,Math.min(innerWidth-120,rc.kx))+'px';k.style.top=Math.max(8,Math.min(innerHeight-40,rc.y))+'px';if(!k._i){k._i=1;k.innerHTML=ic('kb')+'Tastiera';}}else k.style.display='none';}
   if(act&&act.type==='marq'&&act.r){const a=toS(act.r.x,act.r.y);s+=`<rect x="${a.x}" y="${a.y}" width="${act.r.w*view.z}" height="${act.r.h*view.z}" fill="var(--asoft)" stroke="var(--accent)" stroke-width="1"/>`;}
   overlay.innerHTML=s;
 }
@@ -846,7 +848,7 @@ stage.addEventListener('pointerdown',e=>{
   if(pt==='mouse'&&e.button===2)return;
   if(spaceDown||tool==='hand'||(pt==='mouse'&&e.button===1)){act={type:'pan',id:e.pointerId,pt,vx:view.x,vy:view.y,sx:sp.x,sy:sp.y};inv();return;}
   startTool(e,sp);
-  if(act&&/rs|rot|end|mrs|mpan/.test(act.type)){}
+  if(act&&/^(rs|rot|end|mrs|mpan)$/.test(act.type)){}
   else if(pt!=='mouse'&&tool==='move'&&!cropId)startLong(e.pointerId,sp);
 });
 stage.addEventListener('pointermove',e=>{
@@ -1647,7 +1649,15 @@ function startEdit(id){const n=N(id);if(!n||n.type!=='text')return;if(editId&&ed
       if(k==='weight'){const w=getV('weight')||400;setV('weight',w>=600?400:700);}else setV(k,!getV(k));inspKey=null;inv();}};
   el.onpaste=e=>{e.preventDefault();e.stopPropagation();const t=(e.clipboardData&&e.clipboardData.getData('text/plain'))||'';document.execCommand('insertText',false,t);};
   el.onblur=()=>{if(editId!==id)return;if(keepEdit){keepEdit=false;inv();return;}endEdit();};
-  el.focus();const r=document.createRange();r.selectNodeContents(el);const g=getSelection();g.removeAllRanges();g.addRange(r);inv();}
+  focusEdit(el,true);pendFocus=el;clearTimeout(pendFocus._t);pendFocus._t=setTimeout(()=>{pendFocus=null;},900);inv();}
+/* iPadOS opens the keyboard only for a focus made inside touchend/click: repeat the focus there */
+let pendFocus=null;
+function focusEdit(el,all){try{el.focus({preventScroll:true});}catch(e){el.focus();}const r=document.createRange();r.selectNodeContents(el);if(!all)r.collapse(false);const g=getSelection();g.removeAllRanges();g.addRange(r);}
+const flushFocus=()=>{const el=pendFocus;if(!el)return;pendFocus=null;if(editId&&els.get(editId)===el)focusEdit(el,true);};
+document.addEventListener('touchend',flushFocus,true);document.addEventListener('click',flushFocus,true);
+$('#kchip').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();});
+$('#kchip').addEventListener('mousedown',e=>e.preventDefault());
+$('#kchip').addEventListener('click',e=>{e.stopPropagation();const el=editId&&els.get(editId);if(el){keepEdit=true;focusEdit(el,false);setTimeout(()=>{keepEdit=false;},300);}});
 function endEdit(){if(!editId)return;const id=editId;editId=null;txSel=null;keepEdit=false;const el=els.get(id),n=N(id);
   if(el){el.contentEditable='false';el.oninput=el.onblur=el.onkeydown=el.onpaste=el.onbeforeinput=null;}
   if(n&&el){const sp=readSpans(el),t=sp.map(x=>x.t).join('').replace(/\n$/,'');if(!t.trim()){del(id);sel=sel.filter(i=>i!==id);}
